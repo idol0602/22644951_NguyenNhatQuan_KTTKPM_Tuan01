@@ -17,7 +17,7 @@ async function connectRabbitMQ() {
       channel = await conn.createChannel();
       await channel.assertQueue(QUEUE, {
         durable: true,
-        deadLetterExchange: "",      // Default Exchange
+        deadLetterExchange: "", // Default Exchange
         deadLetterRoutingKey: DEAD_LETTER_QUEUE,
       });
 
@@ -33,28 +33,23 @@ async function connectRabbitMQ() {
 app.post("/send", async (req, res) => {
   const { message, orderId } = req.body;
 
-  if (!message || !orderId) {
-    return res.status(400).json({ error: "message or orderId is required" });
+  if (!message) {
+    return res.status(400).json({ error: "message is required" });
   }
 
   const data = {
     message: message,
     orderId: orderId,
-    timestamp: new Date()
+    timestamp: new Date(),
   };
 
-  channel.sendToQueue(
-      QUEUE,
-      Buffer.from(JSON.stringify(data)),
-      {
-        persistent: true // Message không bị mất khi RabbitMQ restart
-      }
-  );
+  channel.sendToQueue(QUEUE, Buffer.from(JSON.stringify(data)), {
+    persistent: true, // Message không bị mất khi RabbitMQ restart
+  });
 
   console.log("Sent:", data);
 
-  res.json({status: "sent", dataSent: data});
-
+  res.json({ status: "sent", dataSent: data });
 });
 
 connectRabbitMQ();

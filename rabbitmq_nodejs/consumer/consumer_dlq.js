@@ -12,7 +12,7 @@ async function connectWithRetry() {
     const conn = await amqp.connect(RABBITMQ_URL);
     channel = await conn.createChannel();
 
-    await channel.assertQueue(DLQ, { durable: true });
+    await channel.assertQueue(DEAD_LETTER_QUEUE, { durable: true });
 
     await channel.assertQueue(QUEUE, {
       durable: true,
